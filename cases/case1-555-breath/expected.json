@@ -1,0 +1,38 @@
+{
+  "case": "case1-555-breath",
+  "title": "锂电池 555 呼吸灯板",
+  "request": "做一块锂电池供电的555呼吸灯板，要能Type-C充电",
+  "expect": {
+    "project.boardName": "Board1",
+    "power.source": "li-ion-battery",
+    "power.voltage": 3.7,
+    "power.inputVoltage": 3.7,
+    "power.outputVoltage": 3.7,
+    "power.charging.present": true,
+    "power.charging.connector": "usb-type-c",
+    "power.charging.ic": "TP4056",
+    "power.charging.inputVoltage": 5,
+    "constraints.boardSize_mm.w": 50,
+    "constraints.boardSize_mm.h": 50,
+    "constraints.maxCost_cny": 30,
+    "constraints.layers": 2,
+    "constraints.minTrace_mm": 0.2,
+    "constraints.assembly": "SMT",
+    "moduleIds": ["timer", "breath", "led", "charge", "usb-c"],
+    "moduleChips": ["NE555", "TP4056"],
+    "componentRefs": ["U1", "U2", "D1", "J1", "J2", "R1", "R2", "C1"],
+    "netNames": ["VBUS", "VBAT", "GND", "VCC", "TRIG", "DISCH", "TIMING", "OUT", "LED_A", "LED_K"],
+    "minAssumptions": 6
+  },
+  "artifacts": [
+    "schematic 原理图（器件 + 连线 + 网络名）",
+    "netlist 网表（importChanges 后生成）",
+    "pcb 板文件（转 PCB 成功）",
+    "auto-layout 自动布局完成",
+    "auto-routing 自动布线完成",
+    "drc DRC 无错误",
+    "gerber.zip Gerber + 钻孔",
+    "bom.xlsx BOM 清单",
+    "pick-and-place.csv 贴片坐标（mm）"
+  ]
+}

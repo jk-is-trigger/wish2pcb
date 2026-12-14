@@ -1,0 +1,34 @@
+{
+  "case": "case3-ldo-power",
+  "title": "5V→3.3V LDO 稳压电源板",
+  "request": "5V 转 3.3V 的 LDO 稳压电源板，输入用 Type-C 供电，成本控制在 15 元以内",
+  "expect": {
+    "project.boardName": "Board1",
+    "power.source": "usb-5v",
+    "power.voltage": 3.3,
+    "power.inputVoltage": 5,
+    "power.outputVoltage": 3.3,
+    "power.charging.present": false,
+    "power.charging.connector": null,
+    "constraints.boardSize_mm.w": 50,
+    "constraints.boardSize_mm.h": 50,
+    "constraints.maxCost_cny": 15,
+    "constraints.layers": 2,
+    "moduleIds": ["ldo", "usb-c"],
+    "moduleChips": ["AMS1117-3.3"],
+    "componentRefs": ["U3", "C3", "C4", "J1", "R6"],
+    "netNames": ["VBUS", "GND", "VIN_5V", "VOUT_3V3", "GND_ALL"],
+    "minAssumptions": 5
+  },
+  "artifacts": [
+    "schematic 原理图（LDO + Type-C 输入）",
+    "netlist 网表（VIN_5V / VOUT_3V3 两条电源网络）",
+    "pcb 板文件",
+    "auto-layout 自动布局完成",
+    "auto-routing 自动布线完成",
+    "drc DRC 无错误",
+    "gerber.zip Gerber + 钻孔",
+    "bom.xlsx BOM 清单",
+    "pick-and-place.csv 贴片坐标（mm）"
+  ]
+}
