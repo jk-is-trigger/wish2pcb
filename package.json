@@ -1,0 +1,39 @@
+{
+  "name": "wish2pcb",
+  "version": "0.1.0",
+  "description": "许愿式硬件开发工具：一句自然语言需求 → 结构化设计规格 → 驱动嘉立创EDA专业版自动完成原理图、PCB、制造文件",
+  "type": "module",
+  "bin": {
+    "wish2pcb": "src/cli.js"
+  },
+  "main": "src/cli.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node tests/smoke.mjs",
+    "start": "node src/cli.js --help",
+    "spec": "node src/cli.js spec",
+    "build": "node src/cli.js build",
+    "verify": "node src/cli.js verify"
+  },
+  "keywords": [
+    "easyeda",
+    "jlcpcb",
+    "eda",
+    "pcb",
+    "ai",
+    "hardware",
+    "bridge",
+    "mcp"
+  ],
+  "author": "wish2pcb contributors",
+  "license": "MIT",
+  "files": [
+    "src",
+    "cases",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ]
+}
