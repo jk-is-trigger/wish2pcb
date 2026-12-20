@@ -92,8 +92,8 @@ npm test
 | A7 | 桥调用健壮性 | 非 2xx 读取响应体后抛出；超时给出可操作提示；端口漂移自动重扫 | 已通过 | `src/bridge.js` `fetchJson()` / `execute()` / `resetBridgeCache()` |
 | A8 | 原理图自动化 | 建板 → 开页 → 放件 → 写位号 → 取引脚 → 连线赋网络名，全部经桥在 EDA 内执行 | 已通过（真机） | 2026-12-13 实跑：Board2 建成，10 器件落位（U1 R1 R2 R3 C1 C2 LED1 USBC1 R4 R5），33 段导线赋 VCC/GND/DISCH/THRES/OUT/LED_A/CC1/CC2，落盘 33 wire / 11 comp，见 `out/case1-555-breath/report.json` 步骤 2-7 |
 | A9 | 转 PCB 与布局布线 | PCB 侧出件、赋网络、出板框、出连线，图元数非零 | 部分通过 | 官方通道 `importChanges(force)` 在本机离线工程返回 true 但 0 件 → 回落 PCB 直建：10 封装 + 33 焊盘赋网 + 8 网络 + 4 段板框 + 42 段走线 = 47 图元。`autoLayout`/`autoRouting` 在本机客户端未暴露，改走规则化布局 + 最小生成串联布线，见 `docs/run-log-2026-12-13.md` 坑 1、2 |
-| A10 | DRC 可判定 | `pcb_Drc.check()` 返回结构可解析，未通过时明确列出规则名与成因 | 已执行·未通过 | 返回 1 项：`Netlist Error / Import Changes`（PCB 与原理图网表不匹配）。成因与一行人工消除动作已写入 run-log 坑 3；这不是布线错误，走线与间距在本次结果中未报错 |
-| A11 | 制造文件可导出 | Gerber / BOM / 预览三类落地且字节数大于阈值 | 已通过（真机） | `Gerber_PCB2_2026-12-13.zip` 16822 B、`Export_BOM.xlsx` 7126 B、`wish2pcb_555_pcb.pdf` 40192 B，均在 `out/case1-555-breath/`。坐标文件 `getPickAndPlaceFile()` 返回 null，已在报告中标为待补 |
+| A10 | DRC 可判定 | `pcb_Drc.check()` 返回结构可解析，未通过时明确列出规则名与成因 | 已通过（2026-12-21 真机复验） | 12-13 首次运行时返回 1 项 `Netlist Error / Import Changes`（见 run-log 坑 3）；2026-12-21 复跑在 EDA 网表导入面板点一次「应用修改」后 `pcb_Drc.check()` 返回 `true`、DRC 面板显示「全部 (0)」，12 器件 / 59 焊盘 / 49 线 / 12 网络，见 `docs/live-run-2026-12-21.md` |
+| A11 | 制造文件可导出 | Gerber / BOM / 预览三类落地且字节数大于阈值 | 已通过（真机） | 12-13：`Gerber_PCB2_2026-12-13.zip` 16822 B、`Export_BOM.xlsx` 7126 B、`wish2pcb_555_pcb.pdf` 40192 B；12-21 复跑：`out/case1-555-breath-live/` 下 `gerber.zip` 15102 B、`bom.xlsx` 7346 B、`pcb.pdf` 122178 B。坐标文件 `getPickAndPlaceFile()` 返回 null，已在报告中标为待补 |
 | A12 | 全流程可核验 | 每次运行产出 `report.json`，逐步骤记录 ok/detail | 已通过（真机） | `out/case1-555-breath/report.json` 14 步逐条 ok + detail + 所用 API 名 |
 | A13 | 零依赖可运行 | 不装 `node_modules` 也能 `npm test` 与 `spec` 子命令 | 已通过 | `package.json` 无 `dependencies`；实测 `node tests/smoke.mjs` 8/8 通过 |
 | A14 | 文档完整 | README 含快速开始、验收表、架构图、案例表、参赛声明 | 已通过 | 本文件 + `docs/acceptance.md` + `docs/development-log.md` |
