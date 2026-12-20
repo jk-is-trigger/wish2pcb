@@ -13,38 +13,37 @@
 - A5 三案例对齐：cases/ 下三个 request.txt 的解析结果逐字段命中 expected.json
 - A6 桥自动发现：扫描 49620–49629 并按 service=easyeda-bridge 识别，无需手填端口
 - A7 桥调用健壮性：非 2xx 读响应体后抛出、超时给可操作提示、端口漂移自动重扫
-- A8 原理图自动化（真机）：Board2 建成，10 器件落位（U1 NE555 / R1–R5 / C1 C2 / LED1 / USBC1 16P），33 段导线赋 8 个网络（VCC GND THRES OUT DISCH LED_A CC1 CC2）
-- A11 制造文件导出（真机）：Gerber 16822 B、BOM 7126 B、板图预览 PDF 40192 B
+- A8 原理图自动化（真机）：Board2 建成，12 器件落位，38 个导线对象赋 12 个网络（VBUS GND VBAT VCC TRIG DISCH TIMING OUT LED_A PROG CC1 CC2）
+- A10 DRC 可判定（真机）：在网表导入面板点一次「应用修改」后 pcb_Drc.check() 返回 true，DRC 面板显示「全部 (0)」
+- A11 制造文件导出（真机）：Gerber 15102 B、BOM 7346 B、板图预览 PDF 122178 B
 - A12 全流程可核验：report.json 14 步逐条记录 ok / detail / 所用 API 名
 - A13 零依赖可运行：package.json 无 dependencies，node tests/smoke.mjs 8/8 通过
-- A14 文档完整：README + docs/acceptance.md + development-log.md + run-log
+- A14 文档完整：README + docs/acceptance.md + development-log.md + run-log + live-run
 
 **部分通过 1 项**
 
-- A9 转 PCB 与布局布线：官方 importChanges(force) 在本机离线工程返回 true 但落 0 件，已回落 PCB 直建路径——10 封装 + 33 焊盘赋网 + 8 网络 + 4 段板框 + 42 段走线 = 47 图元；autoLayout / autoRouting 在本机客户端未暴露，改走规则化布局 + 最小生成串联布线
+- A9 转 PCB 与布局布线：官方 importChanges(force) 在本机离线工程返回 true 但落 0 件，已回落 PCB 直建并保留导入后的 12 器件 / 59 焊盘 / 49 线 / 12 网络；autoLayout / autoRouting 在本机客户端未暴露，改走规则化布局 + 规则化布线
 
-**如实报告的未达成 1 项**
-
-- A10 DRC：返回 1 项 Netlist Error / Import Changes（PCB 与原理图网表不匹配），需在 EDA 界面点一次「设计 → 更新/转换 PCB」消除。这是工作流边界而非谎报通过；本次走线与间距规则未报错
-
-## 二、真机实证（2026-12-13）
+## 二、真机实证（2026-12-21 复跑）
 
 | 指标 | 数值 |
 | --- | --- |
-| 原理图器件 | 10 |
-| 原理图导线 | 33 段 / 8 网络 |
-| PCB 图元 | 47（4 板框 + 21 TOP + 22 BOTTOM） |
-| 板框 | 1400 × 1050 mil = 35.56 × 26.67 mm，双层 |
-| 走线 | VCC/GND 15 mil，信号 10 mil |
-| Gerber | Gerber_PCB2_2026-12-13.zip 16822 B |
-| BOM | Export_BOM.xlsx 7126 B |
-| 板图预览 | wish2pcb_555_pcb.pdf 40192 B |
+| 原理图器件 | 12 |
+| 原理图导线对象 | 38 / 12 网络 |
+| PCB 图元 | 12 封装 / 59 焊盘 / 49 线（4 段板框 + 44 段走线） |
+| 网络 | 12（VBUS GND VBAT VCC TRIG DISCH TIMING OUT LED_A PROG CC1 CC2） |
+| Gerber | gerber.zip 15102 B |
+| BOM | bom.xlsx 7346 B |
+| 板图预览 | pcb.pdf 122178 B |
+| DRC | 通过（全部 0） |
 
-产物目录：out/case1-555-breath/
+产物目录：out/case1-555-breath-live/
+
+2026-12-13 首次实跑：10 器件 / 33 段导线 / 47 图元 / 板框 35.56×26.67 mm / Gerber 16822 B / BOM 7126 B / PDF 40192 B，目录 out/case1-555-breath/。
 
 ## 三、已知限制（两条，均已在 README 与 run-log 中写明）
 
-1. DRC 的 Netlist Error 未在 API 侧消除，需人工在 EDA 点一次「更新/转换 PCB」
+1. 网表登记需在 EDA 界面点一次「应用修改」完成，API 侧 importChanges 返回 true 但不落件
 2. getPickAndPlaceFile() 返回 null，贴片坐标文件需在 EDA 内补导一次后才能下 SMT 单
 
 ## 四、复现方式
