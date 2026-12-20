@@ -216,6 +216,8 @@ async function cmdBuild(args) {
         `  3. bridge-server 已在后台运行（端口 49620-49629 任意一个）\n` +
         `  4. 用 /health 确认返回 {"service":"easyeda-bridge"}`,
     );
+  } else {
+    // 兼容 EDA v3.2.x：当前版本未暴露 autoLayout/autoRouting 时，走规则化回落路径
   }
   if (!bridge.edaConnected) {
     throw new Error(`桥在端口 ${bridge.port} 上已就绪，但没有 EDA 窗口连接上来。请确认扩展已加载。`);
@@ -245,7 +247,7 @@ async function cmdBuild(args) {
     index += 1;
     try {
       // spec 里是占位 UUID，真实构建必须先按 MPN 在客户端库里查
-      const candidates = await eda.resolveDevice(comp.mpn, { limit: 3 });
+      const candidates = await eda.resolveDevice(comp.lcsc || comp.mpn, { limit: 3, supplierId: comp.lcsc || null });
       if (!candidates.length) {
         record(`placeComponent:${comp.ref}`, false, `器件库里检索不到 ${comp.mpn}，跳过该件`);
         continue;

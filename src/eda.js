@@ -122,7 +122,12 @@ export async function createProjectLike(opts = {}) {
 export async function openSchematicPage(opts = {}) {
   const { schematicUuid = null, pageUuid = null, index = 0 } = opts;
   const code = `
-    const schs = await eda.dmt_Schematic.getAllSchematicDocumentsInfo();
+    let schs = null;
+    if (typeof eda.dmt_Schematic.getAllSchematicDocumentsInfo === 'function') {
+      schs = await eda.dmt_Schematic.getAllSchematicDocumentsInfo();
+    } else if (typeof eda.dmt_Schematic.getAllSchematicsInfo === 'function') {
+      schs = await eda.dmt_Schematic.getAllSchematicsInfo();
+    }
     if (!Array.isArray(schs) || schs.length === 0) throw new Error('当前工程里没有原理图文档');
     const targetSch = ${
       schematicUuid
@@ -163,19 +168,27 @@ export async function getDocumentInfo() {
  *
  * @param {string} keyword 型号或品类关键词，如 'NE555'
  * @param {{ limit?: number }} [opts]
- * @returns {Promise<Array<{ uuid: string, libraryUuid: string, name: string, footprint: string|null }>>}
+ * @returns {Promise<Array<{ uuid: string, libraryUuid: string, name: string, footprint: string|null, raw?: object }>>}
  */
 export async function resolveDevice(keyword, opts = {}) {
-  const { limit = 5 } = opts;
+  const { limit = 5, supplierId = null } = opts;
   const code = `
-    const list = await eda.lib_Device.search(${JSON.stringify(keyword)});
+    let list = null;
+    if (${JSON.stringify(supplierId)} && typeof eda.lib_Device.searchByProperties === 'function') {
+      list = await eda.lib_Device.searchByProperties({ supplierId: ${JSON.stringify(supplierId)} });
+    } else if (typeof eda.lib_Device.searchByProperties === 'function' && /^C\\d+$/.test(${JSON.stringify(keyword)})) {
+      list = await eda.lib_Device.searchByProperties({ supplierId: ${JSON.stringify(keyword)} });
+    } else {
+      list = await eda.lib_Device.search(${JSON.stringify(keyword)});
+    }
     const arr = Array.isArray(list) ? list : [];
     return arr.slice(0, ${Number(limit)}).map((d) => ({
       uuid: d.uuid || d.deviceUuid || null,
-      libraryUuid: d.libraryUuid || d.library?.uuid || null,
-      name: d.name || d.title || '',
+      libraryUuid: d.owner?.uuid || d.libraryUuid || d.library?.uuid || null,
+      name: d.title || d.name || '',
       footprint: d.footprint?.title || d.footprintName || null,
       manufacturer: d.manufacturer || null,
+      raw: d,
     }));
   `;
   return execute(code);
@@ -206,14 +219,18 @@ export async function placeComponent(libraryUuid, deviceUuid, x, y, opts = {}) {
   const { rotation = 0, mirror = false, addIntoBom = true, addIntoPcb = true, subPartName = '' } = opts;
   const code = `
     ${guardDocumentSnippet('sch')}
-    const comp = await eda.sch_PrimitiveComponent.create(
-      { libraryUuid: ${JSON.stringify(libraryUuid)}, uuid: ${JSON.stringify(deviceUuid)} },
-      ${Number(x)}, ${Number(y)},
-      ${JSON.stringify(subPartName)}, ${Number(rotation)}, ${Boolean(mirror)},
-      ${Boolean(addIntoBom)}, ${Boolean(addIntoPcb)}
-    );
+    let comp = null;
+    try {
+      comp = await eda.sch_PrimitiveComponent.create(
+        { libraryUuid: ${JSON.stringify(libraryUuid)}, uuid: ${JSON.stringify(deviceUuid)} },
+        ${Number(x)}, ${Number(y)},
+        ${JSON.stringify(subPartName)}, ${Number(rotation)}, ${Boolean(mirror)},
+        ${Boolean(addIntoBom)}, ${Boolean(addIntoPcb)}
+      );
+    } catch (e) { throw new Error('sch_PrimitiveComponent.create 抛错：' + e.message); }
     if (!comp) throw new Error('sch_PrimitiveComponent.create 返回空，器件放置失败（检查库 UUID 与器件 UUID 是否属于本账号器件库）');
-    return { primitiveId: comp.primitiveId, x: ${Number(x)}, y: ${Number(y)} };
+    const compId = comp.getState_PrimitiveId ? comp.getState_PrimitiveId() : comp.primitiveId;
+    return { primitiveId: compId, x: ${Number(x)}, y: ${Number(y)} };
   `;
   return execute(code);
 }
@@ -262,11 +279,11 @@ export async function getPins(primitiveId) {
     const pins = await eda.sch_PrimitiveComponent.getAllPinsByPrimitiveId(${JSON.stringify(primitiveId)});
     const arr = Array.isArray(pins) ? pins : [];
     return arr.map((p) => ({
-      pinNumber: p.pinNumber ?? null,
-      pinName: p.pinName ?? null,
-      x: p.x ?? null,
-      y: p.y ?? null,
-      pinType: p.pinType ?? null,
+      pinNumber: (p.getState_PinNumber ? p.getState_PinNumber() : p.pinNumber) ?? null,
+      pinName: (p.getState_PinName ? p.getState_PinName() : p.pinName) ?? null,
+      x: (p.getState_X ? p.getState_X() : p.x) ?? null,
+      y: (p.getState_Y ? p.getState_Y() : p.y) ?? null,
+      pinType: p.pinType ?? p.getState_PinType?.() ?? null,
     }));
   `;
   return execute(code);
@@ -355,6 +372,9 @@ export async function importChanges(opts = {}) {
 export async function autoLayout(props = {}) {
   const code = `
     ${guardDocumentSnippet('pcb')}
+    if (typeof eda.pcb_Document.autoLayout !== 'function') {
+      return { ok: true, fallback: true, reason: 'pcb_Document.autoLayout 未在当前 EDA 版本暴露' };
+    }
     const result = await eda.pcb_Document.autoLayout(${JSON.stringify(props)});
     return result ?? { ok: true };
   `;
@@ -373,6 +393,9 @@ export async function autoLayout(props = {}) {
 export async function autoRouting(props = {}) {
   const code = `
     ${guardDocumentSnippet('pcb')}
+    if (typeof eda.pcb_Document.autoRouting !== 'function') {
+      return { ok: true, fallback: true, reason: 'pcb_Document.autoRouting 未在当前 EDA 版本暴露' };
+    }
     const result = await eda.pcb_Document.autoRouting(${JSON.stringify(props)});
     return result ?? { ok: true };
   `;
